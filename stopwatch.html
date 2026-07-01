@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스톱워치 앱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-black min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <!-- 카드 컨테이너 -->
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700">
+            <!-- 제목 -->
+            <h1 class="text-3xl font-bold text-center text-gray-100 mb-8">⏱️ 스톱워치</h1>
+
+            <!-- 시간 표시 -->
+            <div class="bg-black rounded-xl p-8 mb-8 border-2 border-gray-700">
+                <div class="text-6xl font-mono font-bold text-center tracking-wider" id="display">
+                    <span class="text-cyan-400">00</span>:<span class="text-cyan-400">00</span>:<span class="text-cyan-400">00</span>
+                </div>
+                <p class="text-center text-gray-500 text-sm mt-2">시간:분:초</p>
+            </div>
+
+            <!-- 버튼 그룹 -->
+            <div class="flex gap-4">
+                <!-- 시작/일시정지 버튼 -->
+                <button
+                    id="startBtn"
+                    class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-xl transition active:scale-95 shadow-lg"
+                >
+                    시작
+                </button>
+
+                <!-- 리셋 버튼 -->
+                <button
+                    id="resetBtn"
+                    class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 px-6 rounded-xl transition active:scale-95 shadow-lg"
+                >
+                    리셋
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 1️⃣ 상태 변수 초기화 ==========
+        let elapsed = 0;              // 경과 시간 (밀리초)
+        let isRunning = false;         // 타이머 실행 여부
+        let intervalId = null;         // setInterval ID (나중에 멈추기 위함)
+
+        // HTML 요소 가져오기
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ========== 2️⃣ 버튼 이벤트 설정 ==========
+        startBtn.addEventListener('click', toggleTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // ========== 3️⃣ 시간 형식 변환 함수 ==========
+        function formatTime(ms) {
+            // 1️⃣ 밀리초를 초 단위로 변환
+            const totalSeconds = Math.floor(ms / 1000);
+
+            // 2️⃣ 총 초에서 시간, 분, 초 계산
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            // 3️⃣ 두 자리 형식으로 변환 (1 → 01)
+            const paddedHours = String(hours).padStart(2, '0');
+            const paddedMinutes = String(minutes).padStart(2, '0');
+            const paddedSeconds = String(seconds).padStart(2, '0');
+
+            // 4️⃣ "HH:MM:SS" 형식으로 반환
+            return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+        }
+
+        // ========== 4️⃣ 시간 표시 업데이트 함수 ==========
+        function updateDisplay() {
+            // formatTime()으로 현재 시간을 "MM:SS:00" 형식으로 변환
+            const time = formatTime(elapsed);
+
+            // 콜론 기준으로 분리 ("00:00:00" → ["00", "00", "00"])
+            const parts = time.split(':');
+
+            // 각 부분을 span으로 감싸서 색상 적용
+            display.innerHTML = `
+                <span class="text-cyan-400">${parts[0]}</span>:<span class="text-cyan-400">${parts[1]}</span>:<span class="text-cyan-400">${parts[2]}</span>
+            `;
+        }
+
+        // ========== 5️⃣ 타이머 토글 함수 (시작/일시정지) ==========
+        function toggleTimer() {
+            // 1️⃣ 실행 중이면 → 일시정지
+            if (isRunning) {
+                clearInterval(intervalId);  // 타이머 멈추기
+                isRunning = false;
+                startBtn.textContent = '시작';  // 버튼 텍스트 변경
+                startBtn.classList.remove('ring-4', 'ring-cyan-400');  // 실행 중 표시 제거
+            }
+            // 2️⃣ 일시정지 중이면 → 시작
+            else {
+                isRunning = true;
+                startBtn.textContent = '일시정지';
+                startBtn.classList.add('ring-4', 'ring-cyan-400');  // 실행 중 표시 추가
+
+                // 3️⃣ 100ms마다 elapsed 증가 (매 0.1초마다 업데이트)
+                intervalId = setInterval(() => {
+                    elapsed += 100;
+                    updateDisplay();
+                }, 100);
+            }
+        }
+
+        // ========== 6️⃣ 리셋 함수 ==========
+        function resetTimer() {
+            // 1️⃣ 타이머 멈추기
+            clearInterval(intervalId);
+
+            // 2️⃣ 상태 초기화
+            elapsed = 0;
+            isRunning = false;
+
+            // 3️⃣ 화면 업데이트
+            updateDisplay();
+
+            // 4️⃣ 버튼 상태 복원
+            startBtn.textContent = '시작';
+            startBtn.classList.remove('ring-4', 'ring-cyan-400');
+        }
+
+        // ========== 7️⃣ 초기 화면 표시 ==========
+        updateDisplay();
+    </script>
+</body>
+</html>
